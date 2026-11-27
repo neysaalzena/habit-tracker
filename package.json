@@ -1,16 +1,27 @@
 {
-  "name": "habbittracker",
+  "name": "habit-tracker",
   "version": "1.0.0",
-  "description": "",
-  "main": "index.js",
+  "description": "Aplikasi web untuk mencatat dan memantau kebiasaan sehari-hari (Node.js, Express, MariaDB).",
+  "main": "src/server.js",
   "scripts": {
-    "test": "echo \"Error: no test specified\" && exit 1",
-    "start": "node src/server.js"
+    "start": "node src/server.js",
+    "dev": "node --watch src/server.js",
+    "db:init": "node scripts/init-db.js",
+    "seed": "node scripts/seed.js",
+    "test": "node --test tests/api.test.js"
   },
-  "keywords": [],
-  "author": "",
+  "keywords": [
+    "habit-tracker",
+    "express",
+    "mariadb",
+    "pwa"
+  ],
+  "author": "Neysa Alzena",
   "license": "ISC",
   "type": "commonjs",
+  "engines": {
+    "node": ">=18"
+  },
   "dependencies": {
     "bcryptjs": "^3.0.3",
     "cookie-parser": "^1.4.7",
