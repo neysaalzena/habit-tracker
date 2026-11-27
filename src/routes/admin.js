@@ -44,6 +44,13 @@ router.put("/users/:id/role", authenticate, admin, async (req, res) => {
       });
     }
 
+    // Cegah admin menurunkan perannya sendiri sehingga tidak ada admin tersisa.
+    if (Number(id) === Number(req.user.id) && role !== "admin") {
+      return res.status(400).json({
+        message: "Admin tidak dapat mengubah peran akun sendiri"
+      });
+    }
+
     const [result] = await db.execute(
       `UPDATE users
        SET role = ?, updated_at = CURRENT_TIMESTAMP

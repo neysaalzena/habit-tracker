@@ -3,6 +3,8 @@ const bcrypt = require("bcryptjs");
 const jwt = require("jsonwebtoken");
 const db = require("../config/db");
 const authenticate = require("../middleware/auth");
+const { cookieOptions, maxAge } = require("../utils/cookie");
+const { isNonEmptyString, isValidEmail } = require("../utils/validate");
 
 const router = express.Router();
 
@@ -17,9 +19,27 @@ router.post("/register", async (req, res) => {
       });
     }
 
+    if (!isNonEmptyString(name, 100)) {
+      return res.status(400).json({
+        message: "Nama maksimal 100 karakter"
+      });
+    }
+
+    if (!isValidEmail(email)) {
+      return res.status(400).json({
+        message: "Format email tidak valid"
+      });
+    }
+
+    if (typeof password !== "string" || password.length < 8 || password.length > 72) {
+      return res.status(400).json({
+        message: "Password harus 8 sampai 72 karakter"
+      });
+    }
+
     const [existingUser] = await db.execute(
       "SELECT id FROM users WHERE email = ?",
-      [email]
+      [email.trim().toLowerCase()]
     );
 
     if (existingUser.length > 0) {
@@ -32,7 +52,7 @@ router.post("/register", async (req, res) => {
 
     await db.execute(
       "INSERT INTO users (name, email, password_hash) VALUES (?, ?, ?)",
-      [name, email, passwordHash]
+      [name.trim(), email.trim().toLowerCase(), passwordHash]
     );
 
     res.status(201).json({
@@ -58,9 +78,15 @@ router.post("/login", async (req, res) => {
       });
     }
 
+    if (typeof email !== "string" || typeof password !== "string") {
+      return res.status(400).json({
+        message: "Email dan password tidak valid"
+      });
+    }
+
     const [users] = await db.execute(
       "SELECT * FROM users WHERE email = ?",
-      [email]
+      [email.trim().toLowerCase()]
     );
 
     if (users.length === 0) {
@@ -94,10 +120,8 @@ router.post("/login", async (req, res) => {
     );
 
     res.cookie("token", token, {
-      httpOnly: true,
-      secure: false,
-      sameSite: "strict",
-      maxAge: 24 * 60 * 60 * 1000
+      ...cookieOptions,
+      maxAge
     });
 
     res.json({
@@ -155,9 +179,21 @@ router.put("/profile", authenticate, async (req, res) => {
       });
     }
 
+    if (!isNonEmptyString(name, 100)) {
+      return res.status(400).json({
+        message: "Nama maksimal 100 karakter"
+      });
+    }
+
+    if (!isValidEmail(email)) {
+      return res.status(400).json({
+        message: "Format email tidak valid"
+      });
+    }
+
     const [existingUser] = await db.execute(
       "SELECT id FROM users WHERE email = ? AND id != ?",
-      [email, req.user.id]
+      [email.trim().toLowerCase(), req.user.id]
     );
 
     if (existingUser.length > 0) {
@@ -170,7 +206,7 @@ router.put("/profile", authenticate, async (req, res) => {
       `UPDATE users
        SET name = ?, email = ?, updated_at = CURRENT_TIMESTAMP
        WHERE id = ?`,
-      [name, email, req.user.id]
+      [name.trim(), email.trim().toLowerCase(), req.user.id]
     );
 
     if (result.affectedRows === 0) {
@@ -193,11 +229,7 @@ router.put("/profile", authenticate, async (req, res) => {
 
 // LOGOUT
 router.post("/logout", authenticate, (req, res) => {
-  res.clearCookie("token", {
-    httpOnly: true,
-    secure: false,
-    sameSite: "strict"
-  });
+  res.clearCookie("token", cookieOptions);
 
   res.json({
     message: "Logout berhasil"

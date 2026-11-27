@@ -1,6 +1,7 @@
 const express = require("express");
 const db = require("../config/db");
 const authenticate = require("../middleware/auth");
+const { LOG_STATUSES, isValidDate } = require("../utils/validate");
 
 const router = express.Router();
 
@@ -18,9 +19,15 @@ router.post("/", authenticate, async (req, res) => {
       });
     }
 
-    if (!["completed", "skipped"].includes(status)) {
+    if (!LOG_STATUSES.includes(status)) {
       return res.status(400).json({
         message: "Status harus completed atau skipped"
+      });
+    }
+
+    if (!isValidDate(log_date)) {
+      return res.status(400).json({
+        message: "Tanggal harus berformat YYYY-MM-DD dan valid"
       });
     }
 
@@ -129,7 +136,7 @@ router.put("/:id", authenticate, async (req, res) => {
       });
     }
 
-    if (!["completed", "skipped"].includes(status)) {
+    if (!LOG_STATUSES.includes(status)) {
       return res.status(400).json({
         message: "Status harus completed atau skipped"
       });

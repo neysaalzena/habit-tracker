@@ -1,6 +1,45 @@
 const express = require("express");
 const db = require("../config/db");
 const authenticate = require("../middleware/auth");
+const {
+  FREQUENCIES,
+  HABIT_STATUSES,
+  isNonEmptyString,
+  isIntInRange
+} = require("../utils/validate");
+
+// Validasi data habit; mengembalikan pesan error atau null jika valid.
+const validateHabit = ({ name, description, target, frequency }) => {
+  if (!isNonEmptyString(name, 150)) {
+    return "Nama habit wajib diisi (maksimal 150 karakter)";
+  }
+
+  if (description && String(description).length > 1000) {
+    return "Deskripsi maksimal 1000 karakter";
+  }
+
+  if (!isIntInRange(target, 1, 1000)) {
+    return "Target harus bilangan bulat antara 1 dan 1000";
+  }
+
+  if (!FREQUENCIES.includes(frequency)) {
+    return "Frekuensi harus daily atau weekly";
+  }
+
+  return null;
+};
+
+// Pastikan kategori ada agar tidak memicu error foreign key (500).
+const categoryExists = async categoryId => {
+  if (!categoryId) return true;
+
+  const [rows] = await db.execute(
+    "SELECT id FROM categories WHERE id = ?",
+    [categoryId]
+  );
+
+  return rows.length > 0;
+};
 
 const router = express.Router();
 
@@ -19,6 +58,16 @@ router.post("/", authenticate, async (req, res) => {
       return res.status(400).json({
         message: "Nama, target, dan frekuensi wajib diisi"
       });
+    }
+
+    const validationError = validateHabit(req.body);
+
+    if (validationError) {
+      return res.status(400).json({ message: validationError });
+    }
+
+    if (!(await categoryExists(category_id))) {
+      return res.status(400).json({ message: "Kategori tidak ditemukan" });
     }
 
     const [result] = await db.execute(
@@ -106,6 +155,20 @@ router.put("/:id", authenticate, async (req, res) => {
       return res.status(400).json({
         message: "Nama, target, frekuensi, dan status wajib diisi"
       });
+    }
+
+    const validationError = validateHabit(req.body);
+
+    if (validationError) {
+      return res.status(400).json({ message: validationError });
+    }
+
+    if (!HABIT_STATUSES.includes(status)) {
+      return res.status(400).json({ message: "Status harus active atau inactive" });
+    }
+
+    if (!(await categoryExists(category_id))) {
+      return res.status(400).json({ message: "Kategori tidak ditemukan" });
     }
 
     const [result] = await db.execute(

@@ -1,6 +1,7 @@
 const express = require("express");
 const db = require("../config/db");
 const authenticate = require("../middleware/auth");
+const { isNonEmptyString } = require("../utils/validate");
 
 const router = express.Router();
 
@@ -15,9 +16,15 @@ router.post("/", authenticate, async (req, res) => {
       });
     }
 
+    if (!isNonEmptyString(name, 100)) {
+      return res.status(400).json({
+        message: "Nama kategori maksimal 100 karakter"
+      });
+    }
+
     const [existingCategory] = await db.execute(
       "SELECT id FROM categories WHERE name = ?",
-      [name]
+      [name.trim()]
     );
 
     if (existingCategory.length > 0) {
@@ -29,14 +36,14 @@ router.post("/", authenticate, async (req, res) => {
     const [result] = await db.execute(
       `INSERT INTO categories (name, description)
        VALUES (?, ?)`,
-      [name, description || null]
+      [name.trim(), description || null]
     );
 
     res.status(201).json({
       message: "Kategori berhasil dibuat",
       category: {
         id: result.insertId,
-        name,
+        name: name.trim(),
         description: description || null
       }
     });
@@ -82,11 +89,29 @@ router.put("/:id", authenticate, async (req, res) => {
       });
     }
 
+    if (!isNonEmptyString(name, 100)) {
+      return res.status(400).json({
+        message: "Nama kategori maksimal 100 karakter"
+      });
+    }
+
+    // Nama kategori harus unik (kolom UNIQUE di database)
+    const [duplicate] = await db.execute(
+      "SELECT id FROM categories WHERE name = ? AND id != ?",
+      [name.trim(), id]
+    );
+
+    if (duplicate.length > 0) {
+      return res.status(409).json({
+        message: "Kategori sudah ada"
+      });
+    }
+
     const [result] = await db.execute(
       `UPDATE categories
        SET name = ?, description = ?
        WHERE id = ?`,
-      [name, description || null, id]
+      [name.trim(), description || null, id]
     );
 
     if (result.affectedRows === 0) {
