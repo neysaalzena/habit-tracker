@@ -4,10 +4,19 @@ Aplikasi web untuk mencatat dan memantau kebiasaan sehari-hari. Pengguna membuat
 
 **Demo:** _isi dengan link deployment setelah aplikasi di-deploy_
 
-<!--
-Tambahkan tangkapan layar di sini setelah aplikasi berjalan, contoh:
+## Tangkapan Layar
+
+**Dashboard**
+
 ![Dashboard](docs/screenshots/dashboard.png)
--->
+
+**Tracking harian**
+
+![Tracking](docs/screenshots/tracking.png)
+
+**Riwayat aktivitas**
+
+![Riwayat](docs/screenshots/riwayat.png)
 
 ## Fitur
 
