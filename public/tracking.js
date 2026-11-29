@@ -1,5 +1,8 @@
 const API = "/api";
 
+// Label tampilan (nilai di database tetap daily/weekly)
+const FREQUENCY_LABELS = { daily: "Harian", weekly: "Mingguan" };
+
 // =========================
 // HELPER
 // =========================
@@ -237,7 +240,7 @@ async function loadTracking() {
               ${completed ? "✓" : "×"}
             </span>
 
-            ${completed ? "Selesai" : "Skipped"}
+            ${completed ? "Selesai" : "Dilewati"}
 
           </div>
 
@@ -260,7 +263,7 @@ async function loadTracking() {
               class="tracking-button skip"
               onclick="saveTracking(${habit.id}, 'skipped')"
             >
-              × Skipped
+              × Dilewati
             </button>
 
           </div>
@@ -294,7 +297,7 @@ async function loadTracking() {
             <small>
               Target: ${habit.target}
               &nbsp;•&nbsp;
-              Frekuensi: ${habit.frequency}
+              Frekuensi: ${FREQUENCY_LABELS[habit.frequency] || habit.frequency}
             </small>
 
           </div>

@@ -113,7 +113,7 @@ async function loadHistory() {
       card.className = "history-card";
 
       const completed = log.status === "completed";
-      const statusText = completed ? "Selesai" : "Skipped";
+      const statusText = completed ? "Selesai" : "Dilewati";
       const statusClass = completed ? "completed" : "skipped";
       const icon = completed ? "✓" : "×";
       const dateText = formatDate(log.log_date);

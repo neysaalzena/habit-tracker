@@ -1,6 +1,10 @@
 
 const API = "/api";
 
+// Label tampilan (nilai yang disimpan di database tetap daily/weekly/active/inactive)
+const FREQUENCY_LABELS = { daily: "Harian", weekly: "Mingguan" };
+const STATUS_LABELS = { active: "Aktif", inactive: "Nonaktif" };
+
 // =========================
 // HELPER
 // =========================
@@ -205,14 +209,14 @@ async function loadHabits() {
             <small>
               Target: ${escapeHtml(String(habit.target))}
               &nbsp;•&nbsp;
-              Frekuensi: ${escapeHtml(String(habit.frequency))}
+              Frekuensi: ${escapeHtml(FREQUENCY_LABELS[habit.frequency] || String(habit.frequency))}
             </small>
           </div>
         </div>
 
         <div class="habit-actions">
           <span class="habit-status ${escapeHtml(habit.status)}">
-            ${escapeHtml(habit.status)}
+            ${escapeHtml(STATUS_LABELS[habit.status] || habit.status)}
           </span>
 
           <button
@@ -418,7 +422,7 @@ async function logHabit(id, status) {
     alert(
       status === "completed"
         ? "Habit berhasil ditandai selesai!"
-        : "Habit ditandai skipped."
+        : "Habit ditandai dilewati."
     );
   } catch (error) {
     alert(error.message);

@@ -69,15 +69,22 @@ button {
 
 .auth-card {
   width: 100%;
-  max-width: 520px;
+  max-width: none;
   min-height: 100vh;
   background: var(--white);
 
   display: flex;
   flex-direction: column;
   justify-content: center;
+  align-items: center;
 
   padding: 60px 70px;
+}
+
+/* Isi form dipusatkan dan dibatasi lebarnya agar tidak ada celah kosong */
+.auth-card > * {
+  width: 100%;
+  max-width: 400px;
 }
 
 
@@ -690,7 +697,7 @@ button {
   display: grid;
 
   grid-template-columns:
-    repeat(4, 1fr);
+    repeat(auto-fit, minmax(200px, 1fr));
 
   gap: 16px;
 }
@@ -2647,3 +2654,66 @@ button {
   }
 }
 
+
+/* =====================================================
+   PENYEMPURNAAN UI
+===================================================== */
+
+/* Ikon navigasi (SVG) */
+.nav-item svg {
+  width: 18px;
+  height: 18px;
+  flex-shrink: 0;
+}
+
+/* Menu Admin hanya tampil untuk admin (diatur oleh nav.js) */
+#admin-nav {
+  display: none;
+}
+
+#admin-nav.visible {
+  display: flex;
+}
+
+/* Kolom yang tidak bisa diubah terlihat berbeda */
+input:disabled,
+textarea:disabled {
+  background: #f1f2f7;
+  color: var(--muted);
+  cursor: not-allowed;
+}
+
+/* Fokus keyboard yang jelas (aksesibilitas) */
+a:focus-visible,
+button:focus-visible,
+input:focus-visible,
+select:focus-visible,
+textarea:focus-visible {
+  outline: 2px solid var(--primary);
+  outline-offset: 2px;
+}
+
+/* Navigasi HP: semua menu terlihat dan Logout tersedia */
+@media (max-width: 768px) {
+
+  .sidebar-nav {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 6px;
+    overflow: visible;
+  }
+
+  .nav-item {
+    flex-direction: column;
+    justify-content: center;
+    gap: 4px;
+    padding: 10px 4px;
+    font-size: 12px;
+    text-align: center;
+  }
+
+  .sidebar-bottom {
+    display: block;
+    margin-top: 10px;
+  }
+}

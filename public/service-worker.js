@@ -1,5 +1,5 @@
 
-const CACHE_NAME = "habit-tracker-v4";
+const CACHE_NAME = "habit-tracker-v5";
 
 const FILES_TO_CACHE = [
   "/",
@@ -18,6 +18,7 @@ const FILES_TO_CACHE = [
   "/category.js",
   "/profile.js",
   "/admin.js",
+  "/nav.js",
   "/manifest.json",
   "/icon-192.png",
   "/icon-512.png"
