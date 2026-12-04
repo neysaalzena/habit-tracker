@@ -2,7 +2,7 @@
 
 Aplikasi web untuk mencatat dan memantau kebiasaan sehari-hari. Pengguna membuat habit, mencatat progres per tanggal, melihat statistik dan riwayat, sedangkan admin dapat mengelola pengguna.
 
-**Demo:** _isi dengan link deployment setelah aplikasi di-deploy_
+**Demo:** aplikasi dijalankan secara lokal (lihat [Menjalankan Secara Lokal](#menjalankan-secara-lokal), sekitar 5 menit). Tampilan aplikasi ada pada bagian Tangkapan Layar di bawah. Panduan hosting tersedia pada bagian [Deployment](#deployment-opsional).
 
 ## Tangkapan Layar
 
@@ -146,7 +146,9 @@ npm test
 
 Tes memakai database tiruan sehingga tidak perlu MariaDB. Tes mencakup validasi input, autentikasi, hak akses admin, dan penanganan error. Tes ini dijalankan otomatis oleh GitHub Actions pada setiap push (`.github/workflows/ci.yml`).
 
-## Deployment
+## Deployment (opsional)
+
+Proyek ini belum dipublikasikan ke hosting publik karena penyedia hosting yang dicoba mewajibkan kartu kredit. Aplikasi sudah disiapkan untuk deployment (membaca `PORT` dari environment, mendukung koneksi database TLS lewat `DB_SSL`, dan memiliki endpoint `/api/health`). Database cloud MySQL-compatible (TiDB Cloud) juga sudah diuji dengan `npm run db:init` dan `npm run seed`.
 
 Aplikasi membutuhkan hosting Node.js dan database MySQL/MariaDB yang dapat diakses dari internet. Salah satu contoh susunannya: **Render** (web service) + database MySQL cloud seperti **Aiven**, **TiDB Cloud**, atau **Railway**. Cek paket gratis masing-masing layanan karena ketentuannya bisa berubah.
 
@@ -161,7 +163,7 @@ Aplikasi membutuhkan hosting Node.js dan database MySQL/MariaDB yang dapat diaks
    - Start Command: `npm start`
    - Environment: `NODE_ENV=production`, `DB_HOST`, `DB_PORT`, `DB_USER`, `DB_PASSWORD`, `DB_NAME`, `DB_SSL`, `JWT_SECRET`
 4. Setelah deploy selesai, buka URL dari Render dan cek `/api/health`.
-5. Tulis URL tersebut pada bagian **Demo** di atas dan pada kolom _Website_ di halaman repository GitHub.
+5. Jika sudah ada URL publik, tulis pada bagian **Demo** di atas dan pada kolom _Website_ di halaman repository GitHub.
 
 ## Lisensi
 
